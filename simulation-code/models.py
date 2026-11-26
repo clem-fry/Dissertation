@@ -51,14 +51,14 @@ def bvam(eta, a, b, h, C):
 
     return f, g
 
-def fitzhugh_nagumo(eps, a1, a0):
-    # bistable when a1 > 1: stable states u ≈ ±1/√2 either side of a saddle at u ≈ 0
-    # a0 tilts the balance between them: a0 < 0 favours low u (spots of high u), a0 > 0 the reverse
+def fitzhugh_nagumo(eps, b, a):
+    # bistable when b > 1: stable states u ≈ ±1/√2 either side of a saddle at u ≈ 0
+    # a tilts the balance between them: a < 0 favours low u (spots of high u), a > 0 the reverse
     def f(u, v):
         return(u - u**3 - v)
 
     def g(u, v):
-        return(eps*(u - a1*v - a0))
+        return(eps*(u - b*v + a))
 
     return f, g
 

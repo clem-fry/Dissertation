@@ -159,11 +159,14 @@ def find_steady_state(f, g, initial_guess):
         u, v = vars
         return [f(u, v), g(u, v)]
 
-    sol = root(equations, initial_guess, method='hybr')
-    if sol.success:
-        return sol.x
-    else:
-        raise RuntimeError("Failed to find steady state")
+    # hybr can report success without moving from a guess of exactly 0 (its step tolerance is relative to x), so
+    # check the answer really is a root, and retry from a slightly nudged guess if not
+    guess = np.asarray(initial_guess, dtype=float)
+    for start in (guess, guess + 1e-3):
+        sol = root(equations, start, method='hybr')
+        if sol.success and np.allclose(equations(sol.x), 0, atol=1e-8):
+            return sol.x
+    raise RuntimeError("Failed to find steady state")
     
 
 def spacial_instabilitiy(J, sigma):
